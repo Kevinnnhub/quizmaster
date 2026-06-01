@@ -1,10 +1,12 @@
 # QuizMaster
 
-A timed multiple-choice quiz app built with Flutter (Material 3) and Supabase.
+A timed multiple-choice quiz app built with Flutter (Material 3). **Fully
+offline** — no backend, no accounts, no internet required.
 
 - Pick a category, answer 10 randomized questions with a 15-second timer each.
 - Correct answers light up green, wrong ones red, and the quiz auto-advances.
-- Save your final score to a global leaderboard pulled live from Supabase.
+- Scores are saved to a per-device leaderboard.
+- 5 categories · 56 questions · system/light/dark themes · haptics + optional sounds.
 
 ## Downloads
 
@@ -17,159 +19,124 @@ key, so it's sideload-only (not Play-Store ready).
 ## Tech stack
 
 - **Flutter** (latest stable) / **Dart 3**
-- **Supabase** (PostgreSQL + PostgREST) for questions, categories, and scores
 - **provider** for state management
-- **Material 3** with a seeded indigo color scheme
+- **shared_preferences** for local leaderboard + theme persistence
+- **audioplayers** for optional sound effects
+- Material 3 with a seeded indigo color scheme
 
 ## Project layout
 
 ```
 lib/
-  main.dart              # entry point; initializes Supabase
-  app_theme.dart         # Material 3 theme
-  models/                # Category, Question, Score
-  services/              # supabase_service.dart (single source of DB calls)
-  providers/             # quiz_provider.dart (ChangeNotifier; timer + scoring)
-  screens/               # home, quiz, results, leaderboard
-  widgets/               # answer tile, progress bar, timer ring, etc.
-supabase/
-  schema.sql             # CREATE TABLE + RLS policies
-  seed.sql               # 3 categories x 6 questions
+  main.dart                # entry point; sets up MultiProvider + MaterialApp
+  app_theme.dart           # Material 3 light/dark themes
+  models/                  # QuizCategory, Question, Score (with fromJson)
+  services/
+    quiz_data_service.dart # loads questions.json, reads/writes scores
+    sound_service.dart     # optional correct/wrong sounds
+  providers/
+    quiz_provider.dart     # ChangeNotifier; timer + scoring + state machine
+    theme_mode_provider.dart # cycles + persists system/light/dark
+  screens/                 # home, quiz, results, leaderboard
+  widgets/                 # answer tile, progress bar, timer ring, etc.
+assets/
+  questions.json           # 5 categories, 56 questions — bundled into the APK
+  sounds/                  # drop correct.mp3 / wrong.mp3 here for SFX
 ```
 
 ## Setup
 
-### 1. Create the Supabase project
+If you just want to install the app, grab the latest APK from the
+[**Releases**](../../releases) page — no setup needed.
 
-1. Go to [supabase.com](https://supabase.com) → New Project.
-2. Once provisioned, open **Project Settings → API** and copy:
-   - **Project URL**
-   - **anon public** key
+If you want to build from source:
 
-### 2. Create the database schema and seed data
+### 1. Install Flutter
 
-1. In the Supabase dashboard, open **SQL Editor → New query**.
-2. Paste the contents of `supabase/schema.sql` and click **Run**.
-3. New query again — paste `supabase/seed.sql` and click **Run**.
-4. Verify the tables under **Table Editor**: you should see `categories`,
-   `questions`, `scores` with rows in the first two.
-
-### 3. Install Flutter
-
-If you don't already have it:
-
-- Windows: <https://docs.flutter.dev/get-started/install/windows>
-- macOS:   <https://docs.flutter.dev/get-started/install/macos>
-- Linux:   <https://docs.flutter.dev/get-started/install/linux>
-
-Then verify with:
+Follow https://docs.flutter.dev/get-started/install for your OS, then verify:
 
 ```sh
 flutter doctor
 ```
 
-### 4. Scaffold the platform folders
-
-This repo only ships the cross-platform `lib/` and `supabase/` folders.
-From the project root, run:
+### 2. Scaffold platform folders
 
 ```sh
 flutter create .
 ```
 
-That adds `android/`, `ios/`, `web/`, `windows/`, etc. without overwriting
-`lib/` or `pubspec.yaml`.
+Adds `android/`, `ios/`, `web/`, `windows/` folders around the existing
+`lib/` and `pubspec.yaml`.
 
-### 5. Wire in your Supabase credentials
-
-Credentials live in a **`.env`** file bundled as a Flutter asset (gitignored).
-Copy the example and fill it in:
-
-```sh
-cp .env.example .env
-# then edit .env:
-#   SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-#   SUPABASE_ANON_KEY=YOUR_ANON_PUBLIC_KEY
-```
-
-For **CI / release builds**, the GitHub Actions workflow writes the same `.env`
-file on the runner from repo secrets. Add these once at
-`https://github.com/YOUR_USER/YOUR_REPO/settings/secrets/actions`:
-
-| Secret name         | Value                                      |
-|---------------------|--------------------------------------------|
-| `SUPABASE_URL`      | Project URL (e.g. `https://abc.supabase.co`) |
-| `SUPABASE_ANON_KEY` | anon public key (the long `eyJ...` string)  |
-
-### 6. Run
+### 3. Run
 
 ```sh
 flutter pub get
-flutter run            # pick a device when prompted, or:
-flutter run -d chrome  # web
-flutter run -d windows # desktop
+flutter run               # pick a device when prompted
+flutter run -d chrome     # web
+flutter run -d windows    # Windows desktop
 ```
 
 ## How it works
 
-- **Home screen** loads categories with `SupabaseService.fetchCategories()`
-  and lets the user pick one.
+- **Home screen** loads categories from `assets/questions.json` via
+  `QuizDataService.fetchCategories()` and lets the user pick one.
 - **Quiz screen** asks `QuizProvider.startQuiz()`, which fetches up to 10
-  questions, shuffles them client-side, and runs a 1-second timer that
-  counts down from 15. Picking an option or letting the timer hit zero
-  reveals the correct answer (green) and any wrong selection (red),
+  questions for the category, shuffles them client-side, and runs a 1-second
+  timer that counts down from 15. Picking an option or letting the timer hit
+  zero reveals the correct answer (green) and any wrong selection (red),
   then auto-advances after ~1.2s.
 - **Results screen** shows score / total, percent, and time taken, plus
   inputs to save the score.
-- **Leaderboard** pulls the top 10 (or top 10 in a category) sorted by
-  score desc, with pull-to-refresh.
+- **Leaderboard** reads the top 10 (or top 10 in a category) from
+  shared_preferences, sorted by score desc. Pull-to-refresh.
 
-All loading and error states render `LoadingView` / `ErrorView` widgets so
-the app stays usable without internet — you'll see a "Try again" button
-instead of a crash.
+The data layer (`lib/services/quiz_data_service.dart`) is the single seam
+between the app and storage — swap it out if you ever want to move to a real
+backend like Supabase or Firebase.
 
 ## Sound effects
 
-The app plays a short sound when you answer correctly and a different one on
-wrong answers / timeouts. The audio files are **not bundled** in the repo — you
-supply your own so you can pick something you like (and avoid copyright issues).
+The app plays a short sound on correct/wrong answers (and timeouts). Files
+are **not bundled** — you supply your own:
 
-1. Pick two short clips (`.mp3`, `.wav`, or `.ogg`) — a chime/ding for correct
-   and a buzz/thud for wrong. Free options on
-   [freesound.org](https://freesound.org), [mixkit.co](https://mixkit.co), etc.
-2. Save them as:
+1. Drop two short clips (`.mp3`, `.wav`, or `.ogg`) at:
    - `assets/sounds/correct.mp3`
    - `assets/sounds/wrong.mp3`
-3. `flutter pub get` and rebuild. (No `pubspec.yaml` change needed —
-   `assets/sounds/` is already registered.)
+2. `flutter pub get` and rebuild. (`assets/sounds/` is already registered in
+   `pubspec.yaml`.)
 
-If you skip this, the `SoundService` methods just no-op — the app still works,
-just without sound. To disable sounds globally at runtime, set
+If you skip this, the `SoundService` methods just no-op — the app still
+works, just silently. To disable sounds at runtime, set
 `SoundService.instance.enabled = false;`.
 
 ## Customizing the question bank
 
-Add more rows to `questions` via the Supabase Table Editor or another
-seed file. Each row needs:
+Edit `assets/questions.json` directly. Each question needs:
 
-| column         | example                          |
-|----------------|----------------------------------|
-| category_id    | (FK to `categories.id`)          |
-| question_text  | `What is 2 + 2?`                 |
-| option_a..d    | `3`, `4`, `5`, `22`              |
-| correct_option | `B`                              |
-| difficulty     | `easy` / `medium` / `hard`       |
+| field           | example                          |
+|-----------------|----------------------------------|
+| id              | unique integer                    |
+| category_id     | FK into `categories[].id`         |
+| question_text   | `What is 2 + 2?`                  |
+| option_a..d     | `3`, `4`, `5`, `22`               |
+| correct_option  | `A` / `B` / `C` / `D`             |
+| difficulty      | `easy` / `medium` / `hard`        |
 
-The app fetches up to 10 randomized questions per quiz; if a category has
-fewer than 10, you'll just play through whatever is there.
+Add new categories the same way under the `categories` array, then add
+questions that reference the new `category_id`. Rebuild the app — they'll
+show up on next launch.
 
-## Troubleshooting
+## Releases
 
-- **"Supabase not configured" screen** — `supabaseUrl` or `supabaseAnonKey`
-  is still the placeholder in `lib/services/supabase_service.dart`.
-- **Empty leaderboard / categories** — run `supabase/seed.sql` and confirm
-  the rows are visible in the Table Editor.
-- **`row violates row-level security policy`** when saving a score —
-  re-run `supabase/schema.sql`; the policies at the bottom must be applied.
-- **CORS errors on web** — in Supabase **Project Settings → API**, add
-  your dev origin (e.g. `http://localhost:PORT`) to the allowed list.
+Tagging a `v*.*.*` ref triggers `.github/workflows/build.yml` to build an
+Android APK, a web bundle, and a Windows zip, then publishes them all on
+GitHub Releases. Cut a new release:
+
+```sh
+git tag v0.1.2
+git push origin v0.1.2
+```
+
+About 6 minutes later your artifacts are downloadable at
+`github.com/YOUR_USER/quizmaster/releases/tag/v0.1.2`.

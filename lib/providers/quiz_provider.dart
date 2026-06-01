@@ -7,15 +7,15 @@ import '../models/category.dart';
 import '../models/question.dart';
 import '../models/score.dart';
 import '../services/sound_service.dart';
-import '../services/supabase_service.dart';
+import '../services/quiz_data_service.dart';
 
 enum QuizPhase { idle, loading, playing, reveal, finished, error }
 
 class QuizProvider extends ChangeNotifier {
-  QuizProvider({SupabaseService? service})
-      : _service = service ?? SupabaseService();
+  QuizProvider({QuizDataService? service})
+      : _service = service ?? QuizDataService.instance;
 
-  final SupabaseService _service;
+  final QuizDataService _service;
 
   // ---- Categories (home screen) -------------------------------------------
   List<QuizCategory> _categories = const [];

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/category.dart';
 import '../models/score.dart';
 import '../providers/quiz_provider.dart';
-import '../services/supabase_service.dart';
+import '../services/quiz_data_service.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 
@@ -17,7 +17,7 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  final SupabaseService _service = SupabaseService();
+  final QuizDataService _service = QuizDataService.instance;
   Future<List<Score>>? _future;
   QuizCategory? _filter; // null = All
 
