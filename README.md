@@ -6,6 +6,14 @@ A timed multiple-choice quiz app built with Flutter (Material 3) and Supabase.
 - Correct answers light up green, wrong ones red, and the quiz auto-advances.
 - Save your final score to a global leaderboard pulled live from Supabase.
 
+## Downloads
+
+Prebuilt artifacts are published on the
+[**Releases page**](../../releases) — APK (Android), zipped web bundle, and
+a Windows zip. They're produced automatically by GitHub Actions on every
+tag push (`v*.*.*`). Note that the Android APK is signed with Flutter's debug
+key, so it's sideload-only (not Play-Store ready).
+
 ## Tech stack
 
 - **Flutter** (latest stable) / **Dart 3**
