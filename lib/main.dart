@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,15 +11,25 @@ import 'services/supabase_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Load both in parallel — Supabase needs network init, prefs are local.
-  final results = await Future.wait<Object>([
-    Supabase.initialize(
+
+  // Load .env first — Supabase creds live here. If the file is missing or
+  // empty (e.g. fresh checkout with no local .env), we skip Supabase.initialize
+  // and the app falls back to the "not configured" screen.
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // File missing or unreadable; SupabaseService.isConfigured will be false.
+  }
+
+  final initialThemeMode = await ThemeModeProvider.loadInitial();
+
+  if (SupabaseService.isConfigured) {
+    await Supabase.initialize(
       url: SupabaseService.supabaseUrl,
       anonKey: SupabaseService.supabaseAnonKey,
-    ),
-    ThemeModeProvider.loadInitial(),
-  ]);
-  final initialThemeMode = results[1] as ThemeMode;
+    );
+  }
+
   runApp(QuizMasterApp(initialThemeMode: initialThemeMode));
 }
 

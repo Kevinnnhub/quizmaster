@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/category.dart';
@@ -14,16 +15,18 @@ class QuizException implements Exception {
 }
 
 class SupabaseService {
-  // ===========================================================
-  // FILL THESE IN with values from your Supabase project:
-  //   Project Settings → API → Project URL  ➜ supabaseUrl
-  //   Project Settings → API → anon public  ➜ supabaseAnonKey
-  // ===========================================================
-  static const String supabaseUrl = 'YOUR_SUPABASE_URL';
-  static const String supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+  // Credentials come from a .env file bundled as an asset.
+  // - Local dev: copy `.env.example` → `.env` and fill in values.
+  // - CI builds: the workflow writes .env from GitHub Secrets before building.
+  // See README.md → "Configuration" for full setup.
+  static String get supabaseUrl => dotenv.env['SUPABASE_URL'] ?? '';
+  static String get supabaseAnonKey => dotenv.env['SUPABASE_ANON_KEY'] ?? '';
 
   static bool get isConfigured =>
-      !supabaseUrl.startsWith('YOUR_') && !supabaseAnonKey.startsWith('YOUR_');
+      supabaseUrl.isNotEmpty &&
+      supabaseAnonKey.isNotEmpty &&
+      !supabaseUrl.startsWith('YOUR_') &&
+      !supabaseAnonKey.startsWith('YOUR_');
 
   SupabaseClient get _client => Supabase.instance.client;
 

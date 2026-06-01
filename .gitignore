@@ -20,6 +20,10 @@ Thumbs.db
 # Claude Code local settings
 .claude/
 
+# Secrets — Supabase URL + anon key live here for local dev.
+# CI builds inject them from GitHub Secrets. Never commit.
+.env
+
 # Platform folders are produced by `flutter create .` and committed normally;
 # uncomment to ignore them if you only want lib/ + supabase/ tracked:
 # android/

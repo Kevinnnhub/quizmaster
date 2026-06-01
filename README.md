@@ -82,12 +82,24 @@ That adds `android/`, `ios/`, `web/`, `windows/`, etc. without overwriting
 
 ### 5. Wire in your Supabase credentials
 
-Open `lib/services/supabase_service.dart` and replace the two placeholders:
+Credentials live in a **`.env`** file bundled as a Flutter asset (gitignored).
+Copy the example and fill it in:
 
-```dart
-static const String supabaseUrl = 'https://YOUR_PROJECT.supabase.co';
-static const String supabaseAnonKey = 'YOUR_ANON_KEY';
+```sh
+cp .env.example .env
+# then edit .env:
+#   SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+#   SUPABASE_ANON_KEY=YOUR_ANON_PUBLIC_KEY
 ```
+
+For **CI / release builds**, the GitHub Actions workflow writes the same `.env`
+file on the runner from repo secrets. Add these once at
+`https://github.com/YOUR_USER/YOUR_REPO/settings/secrets/actions`:
+
+| Secret name         | Value                                      |
+|---------------------|--------------------------------------------|
+| `SUPABASE_URL`      | Project URL (e.g. `https://abc.supabase.co`) |
+| `SUPABASE_ANON_KEY` | anon public key (the long `eyJ...` string)  |
 
 ### 6. Run
 
@@ -128,14 +140,8 @@ supply your own so you can pick something you like (and avoid copyright issues).
 2. Save them as:
    - `assets/sounds/correct.mp3`
    - `assets/sounds/wrong.mp3`
-3. Open `pubspec.yaml` and **uncomment** the `assets:` block under `flutter:`:
-   ```yaml
-   flutter:
-     uses-material-design: true
-     assets:
-       - assets/sounds/
-   ```
-4. `flutter pub get` and rebuild.
+3. `flutter pub get` and rebuild. (No `pubspec.yaml` change needed —
+   `assets/sounds/` is already registered.)
 
 If you skip this, the `SoundService` methods just no-op — the app still works,
 just without sound. To disable sounds globally at runtime, set

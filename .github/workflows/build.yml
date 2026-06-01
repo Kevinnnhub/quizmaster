@@ -35,6 +35,14 @@ jobs:
           cache: true
       - name: Scaffold platform folders
         run: flutter create .
+      - name: Write .env from secrets
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env
       - name: Install dependencies
         run: flutter pub get
       - name: Build APK
@@ -58,6 +66,14 @@ jobs:
           cache: true
       - name: Scaffold platform folders
         run: flutter create .
+      - name: Write .env from secrets
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env
       - name: Install dependencies
         run: flutter pub get
       - name: Build web
@@ -85,6 +101,14 @@ jobs:
           cache: true
       - name: Scaffold platform folders
         run: flutter create .
+      - name: Write .env from secrets
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env
       - name: Install dependencies
         run: flutter pub get
       - name: Build Windows
