@@ -25,7 +25,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   String _formatDuration(Duration d) {
     final m = d.inMinutes;
     final s = d.inSeconds % 60;
-    return '${m}:${s.toString().padLeft(2, '0')}';
+    return '$m:${s.toString().padLeft(2, '0')}';
   }
 
   Future<void> _onSave(BuildContext context) async {

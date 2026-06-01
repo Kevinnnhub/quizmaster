@@ -19,7 +19,7 @@ class LeaderboardScreen extends StatefulWidget {
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   final SupabaseService _service = SupabaseService();
   Future<List<Score>>? _future;
-  Category? _filter; // null = All
+  QuizCategory? _filter; // null = All
 
   @override
   void initState() {
@@ -46,14 +46,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: DropdownButtonFormField<Category?>(
-                value: _filter,
+              child: DropdownButtonFormField<QuizCategory?>(
+                initialValue: _filter,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.filter_list),
                   labelText: 'Category',
                 ),
-                items: <DropdownMenuItem<Category?>>[
+                items: <DropdownMenuItem<QuizCategory?>>[
                   const DropdownMenuItem(value: null, child: Text('All')),
                   ...categories.map(
                     (c) => DropdownMenuItem(value: c, child: Text(c.name)),

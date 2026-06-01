@@ -18,8 +18,8 @@ class QuizProvider extends ChangeNotifier {
   final SupabaseService _service;
 
   // ---- Categories (home screen) -------------------------------------------
-  List<Category> _categories = const [];
-  List<Category> get categories => _categories;
+  List<QuizCategory> _categories = const [];
+  List<QuizCategory> get categories => _categories;
 
   bool _categoriesLoading = false;
   bool get categoriesLoading => _categoriesLoading;
@@ -31,8 +31,8 @@ class QuizProvider extends ChangeNotifier {
   static const int secondsPerQuestion = 15;
   static const Duration revealDelay = Duration(milliseconds: 1200);
 
-  Category? _selectedCategory;
-  Category? get selectedCategory => _selectedCategory;
+  QuizCategory? _selectedCategory;
+  QuizCategory? get selectedCategory => _selectedCategory;
 
   List<Question> _questions = const [];
   List<Question> get questions => _questions;
@@ -87,14 +87,14 @@ class QuizProvider extends ChangeNotifier {
     }
   }
 
-  void selectCategory(Category c) {
+  void selectCategory(QuizCategory c) {
     _selectedCategory = c;
     notifyListeners();
   }
 
   // ---- Quiz lifecycle -----------------------------------------------------
 
-  Future<void> startQuiz(Category category) async {
+  Future<void> startQuiz(QuizCategory category) async {
     _cancelTimers();
     _selectedCategory = category;
     _phase = QuizPhase.loading;

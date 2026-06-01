@@ -262,8 +262,8 @@ class _HomeBody extends StatelessWidget {
           Text('Pick a category', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
 
-          DropdownButtonFormField<Category>(
-            value: provider.selectedCategory,
+          DropdownButtonFormField<QuizCategory>(
+            initialValue: provider.selectedCategory,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.category_outlined),

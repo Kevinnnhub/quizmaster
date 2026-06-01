@@ -27,15 +27,15 @@ class SupabaseService {
 
   SupabaseClient get _client => Supabase.instance.client;
 
-  Future<List<Category>> fetchCategories() async {
+  Future<List<QuizCategory>> fetchCategories() async {
     try {
       final List<dynamic> rows =
           await _client.from('categories').select().order('name');
       return rows
-          .map((dynamic r) => Category.fromJson(r as Map<String, dynamic>))
+          .map((dynamic r) => QuizCategory.fromJson(r as Map<String, dynamic>))
           .toList(growable: false);
     } catch (e) {
-      throw QuizException('Could not load categories. Check your connection.');
+      throw const QuizException('Could not load categories. Check your connection.');
     }
   }
 
@@ -58,7 +58,7 @@ class SupabaseService {
       if (all.length <= limit) return all;
       return all.sublist(0, limit);
     } catch (e) {
-      throw QuizException('Could not load questions. Check your connection.');
+      throw const QuizException('Could not load questions. Check your connection.');
     }
   }
 
@@ -83,7 +83,7 @@ class SupabaseService {
           .map((dynamic r) => Score.fromJson(r as Map<String, dynamic>))
           .toList(growable: false);
     } catch (e) {
-      throw QuizException('Could not load leaderboard. Check your connection.');
+      throw const QuizException('Could not load leaderboard. Check your connection.');
     }
   }
 }
